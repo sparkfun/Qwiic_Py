@@ -686,6 +686,8 @@ class QwiicBMP581(object):
         reg_data = self._i2c.read_block(self.address, self.REG_TEMP_DATA_XLSB, 6)
         
         raw_data_t = (reg_data[2] << 16) | (reg_data[1] << 8) | reg_data[0]
+        if raw_data_t & 0x800000:  # 24-bit two's complement
+            raw_data_t -= 0x1000000
         data.temperature = raw_data_t / 65536.0
 
         if self.osrOdrConfig.pressEn:
@@ -1168,6 +1170,8 @@ class QwiicBMP581(object):
         if fifo.frameSel == fifo.FIFO_TEMPERATURE_DATA:
             if not ((fifo.data[data_index] == self.FIFO_EMPTY) and (fifo.data[data_index + 1] == self.FIFO_EMPTY) and (fifo.data[data_index + 2] == self.FIFO_EMPTY)):
                 raw_data_t = (fifo.data[data_index + 2] << 16) | (fifo.data[data_index + 1] << 8) | fifo.data[data_index]
+                if raw_data_t & 0x800000:  # 24-bit two's complement
+                    raw_data_t -= 0x1000000
                 
                 sensor_data.temperature = raw_data_t / 65536.0
                 sensor_data.pressure = 0.0
@@ -1191,6 +1195,8 @@ class QwiicBMP581(object):
             if not ((fifo.data[data_index] == self.FIFO_EMPTY) and (fifo.data[data_index + 1] == self.FIFO_EMPTY) and (fifo.data[data_index + 2] == self.FIFO_EMPTY) \
                 and (fifo.data[data_index + 3] == self.FIFO_EMPTY) and (fifo.data[data_index + 4] == self.FIFO_EMPTY) and (fifo.data[data_index + 5] == self.FIFO_EMPTY)):
                 raw_data_t = (fifo.data[data_index + 2] << 16) | (fifo.data[data_index + 1] << 8) | fifo.data[data_index]
+                if raw_data_t & 0x800000:  # 24-bit two's complement
+                    raw_data_t -= 0x1000000
                 raw_data_p = (fifo.data[data_index + 5] << 16) | (fifo.data[data_index + 4] << 8) | fifo.data[data_index + 3]
 
                 sensor_data.temperature = raw_data_t / 65536.0
