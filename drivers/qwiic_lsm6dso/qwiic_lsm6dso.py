@@ -807,6 +807,8 @@ class QwiicLSM6DSO(object):
         """
         temp = self.read_raw_temp()
         msb_temp = (temp & 0xFF00) >> 8
+        if msb_temp > 127:  # OUT_TEMP is two's complement
+            msb_temp -= 256
         temp_float = float(msb_temp)
         lsb_temp = temp & 0x00FF
         lsb_temp /= 256
